@@ -1,0 +1,15 @@
+torch
+transformers>=4.45
+datasets
+accelerate
+peft
+trl
+bitsandbytes
+scikit-learn
+pandas
+matplotlib
+evaluate
+rouge_score
+sacrebleu
+bert-score
+sentencepiece
