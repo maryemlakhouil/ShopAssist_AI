@@ -1,0 +1,35 @@
+services:
+  streamlit:
+    build: ./app
+    ports:
+      - "8501:8501"
+    environment:
+      VLLM_URL: ${VLLM_URL:-http://host.docker.internal:8000/v1}
+      MODEL_NAME: ${MODEL_NAME:-customer-support}
+      HISTORY_FILE: /data/chat_history.jsonl
+    volumes:
+      - ./data/chat_history:/data         
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  
+    restart: unless-stopped
+
+  vllm:
+    profiles: ["local-gpu"]
+    image: vllm/vllm-openai:latest
+    command: >
+      /model
+      --served-model-name ${MODEL_NAME:-customer-support}
+      --max-model-len 2048
+      --gpu-memory-utilization 0.85
+    volumes:
+      - ./outputs/merged_model:/model:ro
+    ports:
+      - "8000:8000"
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
